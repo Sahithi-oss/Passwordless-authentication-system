@@ -51,6 +51,7 @@ database/pgdata/
 .env.*.local
 
 # IDE & OS
+.agent/
 .idea/
 *.iml
 .vscode/
