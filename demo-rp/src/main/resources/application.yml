@@ -1,0 +1,31 @@
+server:
+  port: 8081
+  servlet:
+    session:
+      cookie:
+        name: DEMO_RP_SESSION
+        http-only: true
+        same-site: lax
+        path: /
+
+spring:
+  application:
+    name: demo-rp
+  datasource:
+    url: ${DEMO_RP_DB_URL:jdbc:postgresql://localhost:5432/fido2_auth_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:Siliconlabs@11}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+demo-rp:
+  webauthn:
+    rp-id: localhost
+    rp-name: Demo Relying Party
+    origin: http://localhost:8081
+  auth:
+    max-failed-attempts: 5
+    lockout-seconds: 60

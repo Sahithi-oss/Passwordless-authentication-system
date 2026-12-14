@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "AegisKey — FIDO2 / WebAuthn Passwordless Authentication API",
+    "_postman_id": "8e8a4e91-5c4d-4d6b-9f43-9d0e8f4b2a10",
+    "description": "Postman API collection for testing User Registration, Password Login, WebAuthn Registration Options/Verify, WebAuthn Login Options/Verify, Credential Management, Logout, and Empirical Timing Comparison.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Register User Account",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"displayName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.edu\",\n  \"password\": \"StrongSecret#2026\",\n  \"confirmPassword\": \"StrongSecret#2026\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "2. Password Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ada@example.edu\",\n  \"password\": \"StrongSecret#2026\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Get WebAuthn Registration Options",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ada@example.edu\",\n  \"credentialName\": \"Windows Hello Passkey\",\n  \"authenticatorAttachment\": \"platform\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register/options"
+      }
+    },
+    {
+      "name": "4. Verify WebAuthn Registration",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ceremonyId\": \"REPLACE_WITH_CEREMONY_ID\",\n  \"credentialName\": \"Windows Hello Passkey\",\n  \"credential\": {\n    \"id\": \"REPLACE_CREDENTIAL_ID\",\n    \"rawId\": \"REPLACE_CREDENTIAL_ID\",\n    \"type\": \"public-key\",\n    \"response\": {\n      \"clientDataJSON\": \"REPLACE_BASE64URL\",\n      \"attestationObject\": \"REPLACE_BASE64URL\",\n      \"transports\": [\"internal\"]\n    },\n    \"clientExtensionResults\": {}\n  }\n}"
+        },
+        "url": "{{baseUrl}}/auth/register/verify"
+      }
+    },
+    {
+      "name": "5. Get WebAuthn Login Options",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ada@example.edu\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login/options"
+      }
+    },
+    {
+      "name": "6. Verify WebAuthn Login Assertion",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ceremonyId\": \"REPLACE_WITH_CEREMONY_ID\",\n  \"credential\": {\n    \"id\": \"REPLACE_CREDENTIAL_ID\",\n    \"rawId\": \"REPLACE_CREDENTIAL_ID\",\n    \"type\": \"public-key\",\n    \"response\": {\n      \"authenticatorData\": \"REPLACE_BASE64URL\",\n      \"clientDataJSON\": \"REPLACE_BASE64URL\",\n      \"signature\": \"REPLACE_BASE64URL\",\n      \"userHandle\": \"REPLACE_BASE64URL\"\n    },\n    \"clientExtensionResults\": {}\n  }\n}"
+        },
+        "url": "{{baseUrl}}/auth/login/verify"
+      }
+    },
+    {
+      "name": "7. Get Current Authenticated Session",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "8. List User Credentials",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/credentials"
+      }
+    },
+    {
+      "name": "9. Delete Credential by ID",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/credentials/{{credentialId}}"
+      }
+    },
+    {
+      "name": "10. Get Password vs Passkey Comparison Metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/comparison"
+      }
+    },
+    {
+      "name": "11. Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    }
+  ]
+}

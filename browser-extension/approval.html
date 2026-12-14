@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AegisKey Passkey Approval</title>
+    <link rel="stylesheet" href="approval.css" />
+  </head>
+  <body>
+    <main class="approval-shell" id="approval-root">
+      <header class="approval-header">
+        <div class="approval-brand">
+          <span class="approval-shield" aria-hidden="true">✓</span>
+          <div>
+            <h1>AegisKey</h1>
+            <p id="operation-subtitle">Passkey Request</p>
+          </div>
+        </div>
+        <span class="approval-pill" id="operation-badge">Passkey</span>
+      </header>
+
+      <section class="recognition-banner" id="recognition-banner" aria-label="Recognized Website">
+        <div class="recognition-title-row">
+          <span class="recognition-check" aria-hidden="true">✓</span>
+          <span class="recognition-title">AegisKey has recognized this website</span>
+        </div>
+        <dl class="recognition-meta">
+          <div class="recognition-row">
+            <dt>Website</dt>
+            <dd><strong id="rec-website">—</strong></dd>
+          </div>
+          <div class="recognition-row">
+            <dt>Website Vault account</dt>
+            <dd><span id="rec-vault-account">—</span></dd>
+          </div>
+          <div class="recognition-row">
+            <dt>Passkey status</dt>
+            <dd><span class="recognition-status-pill" id="rec-status">—</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="approval-card">
+        <h2 id="prompt-heading">Approve passkey request?</h2>
+        <p class="approval-desc" id="prompt-description">
+          Review the verified site and account details before continuing.
+        </p>
+
+        <dl class="approval-meta">
+          <div class="approval-row">
+            <dt>Site Domain</dt>
+            <dd><code id="meta-rpid">—</code></dd>
+          </div>
+          <div class="approval-row">
+            <dt>Verified Address</dt>
+            <dd><code id="meta-origin">—</code></dd>
+          </div>
+          <div class="approval-row" id="row-account">
+            <dt>Passkey account</dt>
+            <dd><strong id="meta-account">—</strong></dd>
+          </div>
+          <div class="approval-row">
+            <dt>Action</dt>
+            <dd><span id="meta-type">—</span></dd>
+          </div>
+        </dl>
+
+        <!-- Account picker for authentication (get) when 1+ credentials match -->
+        <div id="account-picker-wrap" style="display: none; margin-top: 12px;">
+          <div style="font-size: 12px; color: #94a3b8; margin-bottom: 6px;">
+            Choose passkey account:
+          </div>
+          <div id="account-picker-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+
+        <div
+          id="no-cred-notice"
+          style="display: none; margin-top: 12px; padding: 10px; border-radius: 8px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a; font-size: 12px;"
+        >
+          No AegisKey passkey is stored for this site yet. Choose <strong>Use another method</strong> or register a passkey first.
+        </div>
+
+        <!-- Phase 4: Master Password Lock / Setup Gate -->
+        <div
+          id="vault-gate-wrap"
+          style="display: none; margin-top: 12px; padding: 12px; border-radius: 10px; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(96, 165, 250, 0.35);"
+        >
+          <div id="vault-gate-title" style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">
+            Unlock Encrypted Vault
+          </div>
+          <div
+            id="vault-gate-error"
+            style="display: none; margin-bottom: 8px; padding: 7px 9px; border-radius: 6px; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; font-size: 12px;"
+          ></div>
+          <form id="vault-gate-form" style="display: flex; flex-direction: column; gap: 8px;">
+            <input
+              id="vault-gate-password"
+              type="password"
+              placeholder="Enter master password (min 10 chars)"
+              autocomplete="current-password"
+              style="width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.35); background: #0f172a; color: #f8fafc; font-size: 12.5px;"
+              required
+            />
+            <input
+              id="vault-gate-confirm"
+              type="password"
+              placeholder="Confirm master password"
+              autocomplete="new-password"
+              style="display: none; width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.35); background: #0f172a; color: #f8fafc; font-size: 12.5px;"
+            />
+            <div id="vault-gate-strength" style="display: none; font-size: 11.5px; color: #93c5fd;"></div>
+            <button type="submit" id="vault-gate-submit" class="btn btn-primary" style="padding: 8px 12px;">
+              Unlock Vault
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <div class="approval-actions">
+        <button type="button" id="btn-approve" class="btn btn-primary">
+          Approve
+        </button>
+        <button type="button" id="btn-native" class="btn btn-secondary">
+          Use another method
+        </button>
+        <button type="button" id="btn-cancel" class="btn btn-ghost">
+          Cancel
+        </button>
+      </div>
+    </main>
+
+    <script type="module" src="approval.js"></script>
+  </body>
+</html>

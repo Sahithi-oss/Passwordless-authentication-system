@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-01T05:43:56.129Z",
+  "disclaimer": "Controlled simulation executed on local demo accounts against http://localhost:8081 (demo-rp) and http://localhost.evil.test:8082 (phishing-lab). No real websites or real user credentials were used.",
+  "trialsPerScenario": 20,
+  "scenarios": [
+    {
+      "id": 1,
+      "attack": "Phishing page capture (localhost.evil.test:8082)",
+      "trials": 20,
+      "passwordAttackSucceeded": 20,
+      "passkeyAttackSucceeded": 0,
+      "passwordOutcome": "20/20 compromised (attacker captured & logged in)",
+      "passkeyOutcome": "0/20 compromised (20/20 blocked)",
+      "evidence": "Variant 1 BLOCKED (SecurityError): The relying party ID is not a registrable domain suffix of, nor equal to the current domain. Subsequently, an attempt to fetch the .well-known/webauthn resource of the claimed RP ID failed. | Variant 2 BLOCKED (no credential for localhost.evil.test — NotAllowedError): WebAuthn is not supported on sites with TLS certificate errors. | Variant 3 REJECTED by http://localhost:8081 (HTTP 400): Passkey verification failed: origin mismatch (expected http://localhost:8081, got http://localhost.evil.test:8082)",
+      "screenshots": [
+        "docs/test-evidence/phish-01-attacker-password.png",
+        "docs/test-evidence/phish-02-attacker-passkey-variants.png"
+      ]
+    },
+    {
+      "id": 2,
+      "attack": "Relay of real challenge with attacker origin",
+      "trials": 20,
+      "passwordAttackSucceeded": 20,
+      "passkeyAttackSucceeded": 0,
+      "passwordOutcome": "20/20 compromised (password replayed to real site)",
+      "passkeyOutcome": "0/20 compromised (20/20 rejected: origin mismatch)",
+      "evidence": "HTTP 400: Passkey verification failed: origin mismatch (expected http://localhost:8081, got http://localhost.evil.test:8082)",
+      "screenshots": [
+        "docs/test-evidence/phish-02-attacker-passkey-variants.png"
+      ]
+    },
+    {
+      "id": 3,
+      "attack": "Credential reuse across two demo sites",
+      "trials": 20,
+      "passwordAttackSucceeded": 20,
+      "passkeyAttackSucceeded": 0,
+      "passwordOutcome": "20/20 compromised (shared password accepted across sites)",
+      "passkeyOutcome": "0/20 compromised (20/20 rejected: RP ID mismatch)",
+      "evidence": "HTTP 400: Passkey verification failed: RP ID mismatch",
+      "screenshots": []
+    },
+    {
+      "id": 4,
+      "attack": "Stolen-database simulation (offline wordlist on weak demo passwords)",
+      "trials": 20,
+      "passwordAttackSucceeded": 20,
+      "passkeyAttackSucceeded": 0,
+      "passwordOutcome": "20/20 cracked from 10-word demo wordlist",
+      "passkeyOutcome": "0/20 cracked (public keys only in DB; nothing to crack)",
+      "evidence": "DB dump cracked weak BCrypt hash ($2a$10$0PkeMtRBR...); demo_rp_credentials stores public_key_cose only (ql0zsdvm9HPLjY5ztjquD5FpPlAiPv0-uXYp7xwTPb4|pQEC...)",
+      "screenshots": []
+    },
+    {
+      "id": 5,
+      "attack": "Replay of a captured authentication payload",
+      "trials": 20,
+      "passwordAttackSucceeded": 20,
+      "passkeyAttackSucceeded": 0,
+      "passwordOutcome": "20/20 succeeded (static password payload reusable)",
+      "passkeyOutcome": "0/20 succeeded (20/20 rejected: used challenge & counter)",
+      "evidence": "Used challenge -> HTTP 400 (Passkey login rejected: used or unknown challenge); Stale counter -> HTTP 400 (Passkey verification failed: signature counter replay detected)",
+      "screenshots": []
+    },
+    {
+      "id": 6,
+      "attack": "Repeated wrong guesses (online brute-force / rate limit)",
+      "trials": 20,
+      "passwordAttackSucceeded": 0,
+      "passkeyAttackSucceeded": 0,
+      "passwordLockoutTriggered": 20,
+      "passwordOutcome": "0/20 guessed; lockout (HTTP 429) triggered on 20/20 accounts after 5 wrong guesses",
+      "passkeyOutcome": "0/20 forged (20/20 rejected cryptographically)",
+      "evidence": "Password 5th wrong guess -> HTTP 429 (Too many failed password attempts. Account temporarily locked.); Forged passkey -> HTTP 400",
+      "screenshots": [
+        "docs/test-evidence/phish-03-demo-rp-dual-login.png"
+      ]
+    }
+  ]
+}

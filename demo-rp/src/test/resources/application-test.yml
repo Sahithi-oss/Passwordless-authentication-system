@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:demo_rp_test_db;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+demo-rp:
+  webauthn:
+    rp-id: localhost
+    rp-name: Demo Relying Party
+    origin: http://localhost:8081
+  auth:
+    max-failed-attempts: 5
+    lockout-seconds: 60

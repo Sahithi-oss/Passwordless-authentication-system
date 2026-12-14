@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Website — Passkey &amp; Password Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 32px 16px;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #94a3b8; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; }
+    .card p.hint { margin: 0 0 14px; font-size: 13px; color: #64748b; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .form-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .form-feedback.visible { display: block; }
+    .form-feedback.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .form-feedback.success {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .btn-primary { background: #2563eb; color: #ffffff; width: 100%; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #0f766e; color: #ffffff; width: 100%; }
+    .btn-secondary:hover { background: #0d5f59; }
+    .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #0f172a; }
+    .session-banner {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .session-banner.visible { display: flex; }
+    .log-card { margin-top: 18px; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 220px;
+      margin: 8px 0 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; font-weight: 600; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Demo Website</h1>
+        <p>Passkey &amp; Password Sign-In Demo &middot; <code>http://localhost:8081</code></p>
+      </div>
+      <span class="badge">Passkey &amp; Password</span>
+    </header>
+
+    <div id="session-banner" class="session-banner" role="status">
+      <div>
+        <strong>Logged in as <span id="session-user"></span> (<span id="session-method">PASSKEY</span>)</strong>
+        <div style="font-size: 12px; margin-top: 2px;">
+          Passkey ID: <code id="session-cred"></code> &middot; Sign-in count: <code id="session-count"></code>
+        </div>
+      </div>
+      <button type="button" class="btn-outline" id="logout-btn">Logout</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Register with Passkey</h2>
+        <p class="hint">Create a passwordless passkey for your account.</p>
+        <form id="register-form">
+          <label for="reg-username">Username / Email</label>
+          <input id="reg-username" type="text" placeholder="alice@demo.local" required />
+          <label for="reg-display">Display Name</label>
+          <input id="reg-display" type="text" placeholder="Alice Demo" />
+          <button type="submit" id="pk-reg-submit" class="btn-primary">Register with Passkey</button>
+          <div id="pk-register-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Sign In with Passkey</h2>
+        <p class="hint">Sign in securely without a password. Leave username blank to pick a saved account.</p>
+        <form id="login-form">
+          <label for="login-username">Username / Email (optional)</label>
+          <input id="login-username" type="text" placeholder="alice@demo.local (optional)" />
+          <button type="submit" id="pk-login-submit" class="btn-secondary">Sign in with Passkey</button>
+          <div id="pk-login-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Register with Password</h2>
+        <p class="hint">Create an account with a password, or add a password to an existing account.</p>
+        <form id="pw-register-form">
+          <label for="pw-reg-username">Username / Email</label>
+          <input id="pw-reg-username" type="text" placeholder="alice@demo.local" required />
+          <label for="pw-reg-display">Display Name</label>
+          <input id="pw-reg-display" type="text" placeholder="Alice Demo" />
+          <label for="pw-reg-password">Password</label>
+          <input id="pw-reg-password" type="password" placeholder="Enter password" required />
+          <button type="submit" id="pw-reg-submit" class="btn-primary" style="background:#475569;">Register with Password</button>
+          <div id="pw-register-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Sign In with Password</h2>
+        <p class="hint">Sign in using your username and password.</p>
+        <form id="pw-login-form">
+          <label for="pw-login-username">Username / Email</label>
+          <input id="pw-login-username" type="text" placeholder="alice@demo.local" required />
+          <label for="pw-login-password">Password</label>
+          <input id="pw-login-password" type="password" placeholder="Enter password" required />
+          <button type="submit" id="pw-login-submit" class="btn-secondary" style="background:#334155;">Sign in with Password</button>
+          <div id="pw-login-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="card log-card">
+      <h2>Registered Passkeys</h2>
+      <div id="creds-container"><p class="hint">No passkeys registered yet.</p></div>
+    </section>
+
+    <section class="card log-card">
+      <h2>Activity Log</h2>
+      <pre id="event-log">Ready on http://localhost:8081.</pre>
+    </section>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('event-log');
+    const sessionBanner = document.getElementById('session-banner');
+    const sessionUserEl = document.getElementById('session-user');
+    const sessionCredEl = document.getElementById('session-cred');
+    const sessionCountEl = document.getElementById('session-count');
+    const credsContainer = document.getElementById('creds-container');
+
+    function appendLog(msg) {
+      const ts = new Date().toLocaleTimeString();
+      logEl.textContent = `[${ts}] ${msg}\n` + logEl.textContent;
+    }
+
+    function base64UrlToBuffer(b64url) {
+      const base64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = '='.repeat((4 - (base64.length % 4)) % 4);
+      const bin = atob(base64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function bufferToBase64Url(buf) {
+      if (!buf) return null;
+      const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function setFormFeedback(el, type, message) {
+      if (!el) return;
+      el.className = 'form-feedback';
+      if (!message) {
+        el.textContent = '';
+        return;
+      }
+      el.textContent = message;
+      el.classList.add('visible', type === 'success' ? 'success' : 'error');
+    }
+
+    async function apiJson(path, body) {
+      let res;
+      try {
+        res = await fetch(path, {
+          method: body !== undefined ? 'POST' : 'GET',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        });
+      } catch (networkErr) {
+        const err = new Error('Unable to reach the server. Please check your connection and try again.');
+        err.isNetworkError = true;
+        err.cause = networkErr;
+        throw err;
+      }
+
+      let data = null;
+      const contentType = res.headers.get('content-type') || '';
+      try {
+        if (contentType.includes('application/json')) {
+          data = await res.json();
+        } else {
+          const text = await res.text();
+          if (text) {
+            try {
+              data = JSON.parse(text);
+            } catch {
+              data = { error: text };
+            }
+          }
+        }
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok) {
+        const err = new Error((data && (data.error || data.message)) || `Request failed (HTTP ${res.status})`);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data || {};
+    }
+
+    async function refreshSessionAndCredentials() {
+      const [me, creds] = await Promise.all([apiJson('/api/me'), apiJson('/api/credentials')]);
+      if (me.authenticated) {
+        sessionBanner.classList.add('visible');
+        sessionUserEl.textContent = me.username;
+        const methodEl = document.getElementById('session-method');
+        if (methodEl) methodEl.textContent = me.authMethod || 'PASSKEY';
+        sessionCredEl.textContent = (me.credentialId || '').slice(0, 20) + '...';
+        sessionCountEl.textContent = String(me.signatureCount ?? 0);
+      } else {
+        sessionBanner.classList.remove('visible');
+      }
+
+      if (!creds.length) {
+        credsContainer.innerHTML = '<p class="hint">No passkeys registered yet.</p>';
+      } else {
+        const rows = creds.map(c => `
+          <tr>
+            <td>${c.username}</td>
+            <td><code>${c.credentialId.slice(0, 22)}...</code></td>
+            <td>${c.signatureCount}</td>
+            <td>${c.transports || 'internal'}</td>
+            <td>${c.backupState ? 'Synced' : 'Device only'}</td>
+            <td>${c.lastUsedAt ? new Date(c.lastUsedAt).toLocaleTimeString() : 'Never'}</td>
+          </tr>
+        `).join('');
+        credsContainer.innerHTML = `
+          <table>
+            <thead><tr><th>Username</th><th>Passkey ID</th><th>Sign-in Count</th><th>Device</th><th>Backup</th><th>Last Used</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+    }
+
+    const pkRegisterFeedback = document.getElementById('pk-register-feedback');
+    const pkRegisterSubmit = document.getElementById('pk-reg-submit');
+    const pkLoginFeedback = document.getElementById('pk-login-feedback');
+    const pkLoginSubmit = document.getElementById('pk-login-submit');
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim();
+      const displayName = document.getElementById('reg-display').value.trim() || username;
+      setFormFeedback(pkRegisterFeedback, null, '');
+      pkRegisterSubmit.disabled = true;
+      pkRegisterSubmit.textContent = 'Registering...';
+      try {
+        appendLog(`Starting passkey registration for ${username}...`);
+        const optionsRes = await apiJson('/api/register/options', { username, displayName });
+        const pk = optionsRes.publicKey;
+        const publicKey = {
+          ...pk,
+          challenge: base64UrlToBuffer(pk.challenge),
+          user: { ...pk.user, id: base64UrlToBuffer(pk.user.id) },
+          excludeCredentials: (pk.excludeCredentials || []).map(c => ({
+            ...c,
+            id: base64UrlToBuffer(c.id),
+          })),
+        };
+
+        const cred = await navigator.credentials.create({ publicKey });
+        const serialized = {
+          id: cred.id,
+          rawId: bufferToBase64Url(cred.rawId),
+          type: cred.type,
+          response: {
+            attestationObject: bufferToBase64Url(cred.response.attestationObject),
+            clientDataJSON: bufferToBase64Url(cred.response.clientDataJSON),
+            transports: typeof cred.response.getTransports === 'function' ? cred.response.getTransports() : [],
+          },
+          clientExtensionResults: typeof cred.getClientExtensionResults === 'function' ? cred.getClientExtensionResults() : {},
+        };
+
+        const verifyRes = await apiJson('/api/register/verify', {
+          ceremonyId: optionsRes.ceremonyId,
+          credential: serialized,
+        });
+        setFormFeedback(pkRegisterFeedback, 'success', `Passkey registered and signed in as ${verifyRes.username}.`);
+        appendLog(`Registration verified for ${verifyRes.username} (credId: ${verifyRes.credentialId.slice(0, 16)}...)`);
+        await refreshSessionAndCredentials();
+      } catch (err) {
+        const isCancelled = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
+        const msg = isCancelled
+          ? 'Passkey registration cancelled by user.'
+          : (err.message || 'Passkey registration failed.');
+        setFormFeedback(pkRegisterFeedback, 'error', msg);
+        appendLog(`Registration error: ${isCancelled ? msg : err.message}`);
+      } finally {
+        pkRegisterSubmit.disabled = false;
+        pkRegisterSubmit.textContent = 'Register with Passkey';
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      setFormFeedback(pkLoginFeedback, null, '');
+      pkLoginSubmit.disabled = true;
+      pkLoginSubmit.textContent = 'Signing in...';
+      try {
+        appendLog(`Starting passkey login${username ? ' for ' + username : ''}...`);
+        const optionsRes = await apiJson('/api/login/options', username ? { username } : {});
+        const pk = optionsRes.publicKey;
+        const publicKey = {
+          ...pk,
+          challenge: base64UrlToBuffer(pk.challenge),
+          ...(Array.isArray(pk.allowCredentials)
+            ? {
+                allowCredentials: pk.allowCredentials.map(c => ({
+                  ...c,
+                  id: base64UrlToBuffer(c.id),
+                })),
+              }
+            : {}),
+        };
+
+        const assertion = await navigator.credentials.get({ publicKey });
+        const serialized = {
+          id: assertion.id,
+          rawId: bufferToBase64Url(assertion.rawId),
+          type: assertion.type,
+          response: {
+            authenticatorData: bufferToBase64Url(assertion.response.authenticatorData),
+            clientDataJSON: bufferToBase64Url(assertion.response.clientDataJSON),
+            signature: bufferToBase64Url(assertion.response.signature),
+            ...(assertion.response.userHandle && assertion.response.userHandle.byteLength > 0
+              ? { userHandle: bufferToBase64Url(assertion.response.userHandle) }
+              : {}),
+          },
+          clientExtensionResults: typeof assertion.getClientExtensionResults === 'function' ? assertion.getClientExtensionResults() : {},
+        };
+
+        const verifyRes = await apiJson('/api/login/verify', {
+          ceremonyId: optionsRes.ceremonyId,
+          credential: serialized,
+        });
+        setFormFeedback(pkLoginFeedback, 'success', `Signed in successfully as ${verifyRes.username}.`);
+        appendLog(`Login verified for ${verifyRes.username} (signCount: ${verifyRes.signatureCount})`);
+        await refreshSessionAndCredentials();
+      } catch (err) {
+        const isCancelled = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
+        const msg = isCancelled
+          ? 'Passkey authentication cancelled by user.'
+          : (err.message || 'Passkey sign-in failed.');
+        setFormFeedback(pkLoginFeedback, 'error', msg);
+        appendLog(`Login error: ${isCancelled ? msg : err.message}`);
+      } finally {
+        pkLoginSubmit.disabled = false;
+        pkLoginSubmit.textContent = 'Sign in with Passkey';
+      }
+    });
+
+    const pwRegisterFeedback = document.getElementById('pw-register-feedback');
+    const pwRegisterSubmit = document.getElementById('pw-reg-submit');
+    const pwLoginFeedback = document.getElementById('pw-login-feedback');
+    const pwLoginSubmit = document.getElementById('pw-login-submit');
+
+    document.getElementById('pw-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('pw-reg-username').value.trim();
+      const displayName = document.getElementById('pw-reg-display').value.trim() || username;
+      const passwordInput = document.getElementById('pw-reg-password');
+      const password = passwordInput.value;
+
+      setFormFeedback(pwRegisterFeedback, null, '');
+      pwRegisterSubmit.disabled = true;
+      pwRegisterSubmit.textContent = 'Registering...';
+      try {
+        const res = await apiJson('/api/password/register', { username, displayName, password });
+        passwordInput.value = '';
+        setFormFeedback(pwRegisterFeedback, 'success', `Account registered and signed in as ${res.username}.`);
+        appendLog(`Password registered & logged in as ${res.username}`);
+        await refreshSessionAndCredentials();
+      } catch (err) {
+        const msg = err.isNetworkError
+          ? err.message
+          : (err.message || 'Password registration failed. Please try again.');
+        setFormFeedback(pwRegisterFeedback, 'error', msg);
+        appendLog(`Password registration error: ${msg}`);
+      } finally {
+        pwRegisterSubmit.disabled = false;
+        pwRegisterSubmit.textContent = 'Register with Password';
+      }
+    });
+
+    document.getElementById('pw-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('pw-login-username').value.trim();
+      const passwordInput = document.getElementById('pw-login-password');
+      const password = passwordInput.value;
+
+      setFormFeedback(pwLoginFeedback, null, '');
+      pwLoginSubmit.disabled = true;
+      pwLoginSubmit.textContent = 'Signing in...';
+      try {
+        const res = await apiJson('/api/password/login', { username, password });
+        passwordInput.value = '';
+        setFormFeedback(pwLoginFeedback, 'success', `Signed in successfully as ${res.username}.`);
+        appendLog(`Password login succeeded for ${res.username}`);
+        await refreshSessionAndCredentials();
+      } catch (err) {
+        let msg;
+        if (err.isNetworkError) {
+          msg = err.message;
+        } else if (err.status === 429) {
+          msg = err.message || 'Too many failed password attempts. Account temporarily locked.';
+        } else if (err.status === 401) {
+          msg = 'Invalid email or password';
+        } else {
+          msg = err.message || 'Sign in failed. Please try again.';
+        }
+        setFormFeedback(pwLoginFeedback, 'error', msg);
+        appendLog(`Password login error: ${msg}`);
+      } finally {
+        pwLoginSubmit.disabled = false;
+        pwLoginSubmit.textContent = 'Sign in with Password';
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      try {
+        await apiJson('/api/logout', {});
+        setFormFeedback(pkLoginFeedback, null, '');
+        setFormFeedback(pkRegisterFeedback, null, '');
+        setFormFeedback(pwLoginFeedback, null, '');
+        setFormFeedback(pwRegisterFeedback, null, '');
+        appendLog('Logged out.');
+        await refreshSessionAndCredentials();
+      } catch (err) {
+        appendLog(`Logout error: ${err.message}`);
+      }
+    });
+
+    refreshSessionAndCredentials().catch((err) => {
+      appendLog(`Initial load error: ${err.message}`);
+    });
+  </script>
+</body>
+</html>

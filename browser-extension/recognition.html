@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AegisKey — Recognized Website</title>
+    <link rel="stylesheet" href="approval.css" />
+  </head>
+  <body>
+    <main class="approval-shell" id="recognition-root">
+      <header class="approval-header">
+        <div class="approval-brand">
+          <span class="approval-shield" aria-hidden="true">✓</span>
+          <div>
+            <h1>AegisKey</h1>
+            <p>Saved Website Recognized</p>
+          </div>
+        </div>
+        <span class="approval-pill">Passkey Ready</span>
+      </header>
+
+      <section class="recognition-banner" id="recognition-banner" aria-label="Recognized Website">
+        <div class="recognition-title-row">
+          <span class="recognition-check" aria-hidden="true">✓</span>
+          <span class="recognition-title">AegisKey has recognized this website</span>
+        </div>
+        <dl class="recognition-meta">
+          <div class="recognition-row">
+            <dt>Website</dt>
+            <dd><strong id="rec-website">—</strong></dd>
+          </div>
+          <div class="recognition-row">
+            <dt>Account</dt>
+            <dd><span id="rec-account">—</span></dd>
+          </div>
+          <div class="recognition-row">
+            <dt>Passkey status</dt>
+            <dd><span class="recognition-status-pill" id="rec-status">—</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="approval-card" id="rec-vault-card">
+        <div
+          id="rec-unlocked-notice"
+          style="display: none; font-size: 13px; color: #a7f3d0; line-height: 1.5;"
+        >
+          Vault unlocked. Click Sign in with passkey on the page.
+        </div>
+
+        <div id="rec-locked-wrap" style="display: none;">
+          <h2 style="margin: 0 0 6px; font-size: 14px;">Vault Locked</h2>
+          <p class="approval-desc" style="margin-bottom: 10px;">
+            Unlock your encrypted vault now so you can sign in with one click on the page.
+          </p>
+          <div
+            id="rec-error"
+            style="display: none; margin-bottom: 8px; padding: 7px 9px; border-radius: 6px; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; font-size: 12px;"
+          ></div>
+          <form id="rec-unlock-form" style="display: flex; flex-direction: column; gap: 8px;">
+            <input
+              id="rec-vault-password"
+              type="password"
+              placeholder="Enter master password"
+              autocomplete="current-password"
+              style="width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.35); background: #0f172a; color: #f8fafc; font-size: 12.5px;"
+              required
+            />
+            <button type="submit" id="rec-vault-unlock" class="btn btn-primary">
+              Unlock Vault
+            </button>
+          </form>
+        </div>
+
+        <label
+          style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(148,163,184,0.16); font-size: 12px; color: #cbd5e1; cursor: pointer;"
+        >
+          <input type="checkbox" id="rec-dont-show" />
+          <span>Don&apos;t show again for this site</span>
+        </label>
+      </section>
+
+      <div class="approval-actions">
+        <button type="button" id="rec-btn-close" class="btn btn-secondary">
+          Close
+        </button>
+      </div>
+    </main>
+
+    <script type="module" src="recognition.js"></script>
+  </body>
+</html>

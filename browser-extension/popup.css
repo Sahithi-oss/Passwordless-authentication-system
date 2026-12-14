@@ -1,0 +1,263 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 368px;
+  min-height: 440px;
+  background: linear-gradient(170deg, #081126 0%, #0d1b3a 65%, #091328 100%);
+  color: #f8fafc;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ext-shell {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* HEADER */
+.ext-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.ext-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ext-logo-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.38);
+}
+
+.ext-brand-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffffff;
+  display: block;
+  line-height: 1.1;
+}
+
+.ext-brand-sub {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.ext-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ext-icon-btn {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ext-icon-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+  color: #ffffff;
+}
+
+/* CARDS */
+.ext-card {
+  background: rgba(15, 28, 60, 0.78);
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  border-radius: 12px;
+  padding: 13px;
+}
+
+.ext-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #60a5fa;
+  margin: 0 0 8px;
+}
+
+.ext-site-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ext-hostname {
+  font-weight: 700;
+  font-size: 14px;
+  color: #ffffff;
+  word-break: break-all;
+}
+
+.ext-sec-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ext-sec-https {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+.ext-sec-http {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+
+/* MATCHED ACCOUNT DETAILS */
+.ext-match-item {
+  padding-top: 9px;
+  margin-top: 9px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ext-match-item:first-of-type {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.ext-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ext-k {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.ext-v {
+  color: #f8fafc;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: right;
+}
+
+.ext-status-select {
+  background: #0b1428;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* BUTTONS */
+.ext-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.ext-btn {
+  width: 100%;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.ext-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+
+.ext-btn-primary {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.ext-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+/* LOGIN FORM */
+.ext-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ext-input {
+  width: 100%;
+  background: #081126;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: #ffffff;
+  font-size: 12.5px;
+}
+
+.ext-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.ext-alert {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+.ext-alert-error {
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  color: #fecdd3;
+}
+
+.ext-alert-info {
+  background: rgba(37, 99, 235, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+.ext-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 11.5px;
+  color: #94a3b8;
+}
